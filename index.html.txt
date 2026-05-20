@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Test Astigmatismo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e4a76">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Astigmatismo">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%231e4a76'/%3E%3Ccircle cx='50' cy='50' r='35' fill='white'/%3E%3Cline x1='50' y1='15' x2='50' y2='85' stroke='%231e4a76' stroke-width='6'/%3E%3Cline x1='15' y1='50' x2='85' y2='50' stroke='%231e4a76' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #e8eef2;
+    margin: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+    min-height: 100vh;
+  }
+  
+  h1 {
+    color: #1a2c3e;
+    margin: 0 0 4px 0;
+    font-size: 1.6rem;
+    text-align: center;
+    letter-spacing: -0.3px;
+  }
+  
+  .info {
+    color: #4a627a;
+    margin-bottom: 12px;
+    font-size: 0.75rem;
+    text-align: center;
+    max-width: 100%;
+    background: rgba(255,255,255,0.7);
+    padding: 6px 10px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+  
+  .step-info {
+    background: #1e4a76;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 40px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    width: 100%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  
+  .eye-buttons {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .eye-btn {
+    flex: 1;
+    max-width: 150px;
+    padding: 10px 8px;
+    background: #b0bed0;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  
+  .eye-btn.active {
+    background: #1e4a76;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  
+  .pattern-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  
+  .pattern-display {
+    background: white;
+    border-radius: 28px;
+    padding: 16px 16px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 360px;
+  }
+  
+  .pattern-counter {
+    font-size: 0.75rem;
+    color: #5a6e7c;
+    margin-bottom: 6px;
+  }
+  
+  .pattern-counter strong {
+    color: #1e4a76;
+    font-size: 1.1rem;
+  }
+  
+  canvas {
+    display: block;
+    border-radius: 18px;
+    width: 100%;
+    height: auto;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    touch-action: none;
+    cursor: pointer;
+  }
+  
+  .pattern-label {
+    margin-top: 10px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #1e2f3c;
+    background: #eef3fc;
+    padding: 4px 16px;
+    border-radius: 40px;
+  }
+  
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  
+  .nav-btn {
+    background: #1e4a76;
+    color: white;
+    border: none;
+    border-radius: 60px;
+    padding: 12px 28px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.1s;
+    touch-action: manipulation;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .nav-btn:active {
+    transform: scale(0.96);
+    background: #0f3554;
+  }
+  
+  .select-btn {
+    margin-top: 8px;
+    padding: 14px 28px;
+    background: #2c7a4d;
+    color: white;
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    width: 100%;
+    max-width: 240px;
+    touch-action: manipulation;
+    transition: 0.1s;
+  }
+  
+  .select-btn:active {
+    transform: scale(0.97);
+    background: #1f5c3a;
+  }
+  
+  .swipe-hint {
+    margin-top: 6px;
+    font-size: 0.65rem;
+    color: #6b7f8f;
+    text-align: center;
+    background: rgba(255,255,240,0.8);
+    padding: 4px 12px;
+    border-radius: 40px;
+    display: inline-block;
+    backdrop-filter: blur(2px);
+  }
+  
+  .controls {
+    background: white;
+    padding: 16px 14px;
+    border-radius: 28px;
+    border: 1px solid #dce5ec;
+    width: 100%;
+    margin: 12px 0 10px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  }
+  
+  .control-group {
+    margin-bottom: 14px;
+  }
+  
+  label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #1f3a4b;
+    font-size: 0.8rem;
+  }
+  
+  .value {
+    color: #1e4a76;
+    font-weight: 700;
+  }
+  
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    border-radius: 10px;
+    background: #cbdbe0;
+    -webkit-appearance: none;
+  }
+  
+  input[type="range"]:focus {
+    outline: none;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #1e4a76;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  
+  .background-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  
+  .bg-btn {
+    flex: 1;
+    padding: 8px 0;
+    background: #8f9eb0;
+    color: white;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    touch-action: manipulation;
+    text-align: center;
+  }
+  
+  .bg-btn.active {
+    background: #2c7a4d;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  
+  .bg-btn.red { background: #b3402f; }
+  .bg-btn.green { background: #2d8f5a; }
+  .bg-btn.split { background: linear-gradient(135deg, #b3402f 50%, #2d8f5a 50%); }
+  
+  .buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .buttons button {
+    flex: 1;
+    padding: 10px 0;
+    background: #3e6b8f;
+    border: none;
+    border-radius: 60px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  
+  button.restart {
+    background: #6c757d;
+  }
+  
+  .result, .final-results {
+    background: #2c7a4d;
+    color: white;
+    padding: 18px;
+    border-radius: 32px;
+    text-align: center;
+    margin-top: 16px;
+    width: 100%;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+  
+  .final-results {
+    background: #3a2c6b;
+  }
+  
+  .result h2, .final-results h2 {
+    margin: 0 0 10px 0;
+    font-size: 1.3rem;
+  }
+  
+  .axis {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin: 10px 0;
+    letter-spacing: 2px;
+  }
+  
+  .history {
+    font-size: 0.68rem;
+    opacity: 0.9;
+    word-break: break-word;
+  }
+  
+  .result button, .final-results button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border-radius: 60px;
+    border: none;
+    font-weight: bold;
+    background: white;
+    color: #1e4a76;
+    cursor: pointer;
+    margin-left: 6px;
+    margin-right: 6px;
+    touch-action: manipulation;
+    font-size: 0.85rem;
+  }
+  
+  .result button.restart {
+    background: #ececec;
+    color: #333;
+  }
+  
+  @media (max-width: 480px) {
+    body {
+      padding: 12px;
+    }
+    .nav-btn {
+      padding: 10px 22px;
+      font-size: 1rem;
+    }
+    .pattern-label {
+      font-size: 1.3rem;
+    }
+    .select-btn {
+      padding: 12px 20px;
+      font-size: 1rem;
+    }
+  }
+  
+  /* Nascondi la UI del browser quando in modalità app */
+  @media (display-mode: standalone) {
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>🔍 Test Astigmatismo</h1>
+<p class="info">
+👁️ Chiudi un occhio, telefono a 35-40 cm. Scegli il pattern con linee più nitide.<br>
+➡️ Scorri col dito sul cerchio o usa i pulsanti sotto ⬅️
+</p>
+
+<div class="eye-buttons">
+  <button class="eye-btn active" id="leftEyeBtn" aria-label="Occhio sinistro">👈 Sinistro</button>
+  <button class="eye-btn" id="rightEyeBtn" aria-label="Occhio destro">Destro 👉</button>
+</div>
+
+<div class="step-info" id="stepInfo">
+  Step 1/2 — Scansione iniziale (passo 10°)
+</div>
+
+<div class="pattern-container">
+  <div class="pattern-display">
+    <div class="pattern-counter">
+      <strong id="currentIdx">1</strong> / <span id="totalPatterns">18</span>
+    </div>
+    <canvas id="patternCanvas" width="300" height="300" style="width:100%; max-width:320px; height:auto; aspect-ratio:1/1"></canvas>
+    <div class="pattern-label" id="patternLabel">0°</div>
+    <button class="select-btn" id="selectBtn">✅ Scegli questo pattern</button>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" aria-label="Precedente">◀ Indietro</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Successivo">Avanti ▶</button>
+</div>
+<div class="swipe-hint">
+  👆 Oppure scorri lateralmente direttamente sul cerchio
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Sfondo <span style="font-weight:normal;">(migliora contrasto)</span></label>
+    <div class="background-selector">
+      <button class="bg-btn active" data-bg="white">⚪ Bianco</button>
+      <button class="bg-btn red" data-bg="red">🔴 Rosso</button>
+      <button class="bg-btn green" data-bg="green">🟢 Verde</button>
+      <button class="bg-btn split" data-bg="split">🟡 Bicromatico</button>
+    </div>
+  </div>
+  <div class="control-group">
+    <label>Dimensione pattern <span class="value" id="sizeValue">280 px</span></label>
+    <input type="range" id="sizeSlider" min="180" max="380" value="280" step="10">
+  </div>
+  <div class="control-group">
+    <label>Spessore linee <span class="value" id="thicknessValue">1 px</span></label>
+    <input type="range" id="thicknessSlider" min="1" max="3" value="1" step="1">
+  </div>
+  <div class="control-group">
+    <label>Distanza gruppi <span class="value" id="spacingValue">25 px</span></label>
+    <input type="range" id="spacingSlider" min="12" max="40" value="25" step="2">
+  </div>
+  <div class="control-group">
+    <label>Gap tra linee <span class="value" id="gapValue">4 px</span></label>
+    <input type="range" id="gapSlider" min="2" max="8" value="4" step="1">
+  </div>
+  <div class="buttons">
+    <button class="restart" id="restartBtn">↻ Ricomincia occhio</button>
+  </div>
+</div>
+
+<div id="resultBox" style="display: none;" class="result">
+  <h2>📋 Risultato <span id="resultEye"></span></h2>
+  <div class="axis">Asse: <span id="resultAxis">0</span>°</div>
+  <div>🎯 Precisione stimata: ±<span id="resultPrecision">1</span>°</div>
+  <div class="history" id="historyText"></div>
+  <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+    <button class="confirm" id="saveSwitchBtn">💾 Salva e testa altro occhio</button>
+    <button class="restart" id="retryEyeBtn">🔄 Ripeti questo occhio</button>
+  </div>
+</div>
+
+<div id="finalResults" style="display: none;" class="final-results">
+  <h2>✨ Risultati completi ✨</h2>
+  <div id="bothEyesResults"></div>
+  <button id="newTestBtn">🆕 Nuovo test completo</button>
+</div>
+
+<script>
+  // DOM elements
+  const stepInfo = document.getElementById('stepInfo');
+  const patternCanvas = document.getElementById('patternCanvas');
+  const patternLabel = document.getElementById('patternLabel');
+  const currentIdxEl = document.getElementById('currentIdx');
+  const totalPatternsEl = document.getElementById('totalPatterns');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const sizeSlider = document.getElementById('sizeSlider');
+  const thicknessSlider = document.getElementById('thicknessSlider');
+  const spacingSlider = document.getElementById('spacingSlider');
+  const gapSlider = document.getElementById('gapSlider');
+  const sizeValue = document.getElementById('sizeValue');
+  const thicknessValue = document.getElementById('thicknessValue');
+  const spacingValue = document.getElementById('spacingValue');
+  const gapValue = document.getElementById('gapValue');
+  const resultBox = document.getElementById('resultBox');
+  const resultEye = document.getElementById('resultEye');
+  const resultAxis = document.getElementById('resultAxis');
+  const resultPrecision = document.getElementById('resultPrecision');
+  const historyText = document.getElementById('historyText');
+  const finalResultsDiv = document.getElementById('finalResults');
+  const bothEyesResults = document.getElementById('bothEyesResults');
+  const selectBtn = document.getElementById('selectBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const saveSwitchBtn = document.getElementById('saveSwitchBtn');
+  const retryEyeBtn = document.getElementById('retryEyeBtn');
+  const newTestBtn = document.getElementById('newTestBtn');
+  const leftEyeBtn = document.getElementById('leftEyeBtn');
+  const rightEyeBtn = document.getElementById('rightEyeBtn');
+  
+  let currentEye = 'left';
+  let currentStep = 1;
+  let currentAngles = [];
+  let currentIdx = 0;
+  let currentStepSize = 10;
+  let history = [];
+  let results = { left: null, right: null };
+  let backgroundMode = 'white';
+  const totalSteps = 2;
+  
+  function setEye(eye) {
+    currentEye = eye;
+    leftEyeBtn.classList.toggle('active', eye === 'left');
+    rightEyeBtn.classList.toggle('active', eye === 'right');
+    restart();
+  }
+  
+  function setBackground(mode) {
+    backgroundMode = mode;
+    document.querySelectorAll('.bg-btn').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.querySelector(`.bg-btn[data-bg="${mode}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+    renderCurrent();
+  }
+  
+  function restart() {
+    currentStep = 1;
+    history = [];
+    resultBox.style.display = 'none';
+    finalResultsDiv.style.display = 'none';
+    currentAngles = [];
+    for (let i = 0; i < 18; i++) currentAngles.push(i * 10);
+    currentStepSize = 10;
+    currentIdx = 0;
+    setupCanvasSize();
+    renderCurrent();
+  }
+  
+  function fullReset() {
+    results = { left: null, right: null };
+    finalResultsDiv.style.display = 'none';
+    resultBox.style.display = 'none';
+    currentEye = 'left';
+    leftEyeBtn.classList.add('active');
+    rightEyeBtn.classList.remove('active');
+    restart();
+  }
+  
+  function setupCanvasSize() {
+    const sizePx = parseInt(sizeSlider.value);
+    const canvas = patternCanvas;
+    canvas.width = sizePx;
+    canvas.height = sizePx;
+    canvas.style.width = `${sizePx}px`;
+    canvas.style.height = `${sizePx}px`;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  
+  function renderCurrent() {
+    const precision = Math.round(currentStepSize / 2);
+    let stepDesc = currentStep === 1 ? 'Scansione iniziale (passo 10°)' : 'Raffinamento ottico (passo 2°)';
+    stepInfo.textContent = `Step ${currentStep}/${totalSteps} — ${stepDesc} — ±${precision}°`;
+    totalPatternsEl.textContent = currentAngles.length;
+    currentIdxEl.textContent = currentIdx + 1;
+    const angle = currentAngles[currentIdx];
+    patternLabel.textContent = angle + '°';
+    drawPattern(angle);
+  }
+  
+  function navigate(dir) {
+    let newIdx = currentIdx + dir;
+    if (newIdx < 0) newIdx = currentAngles.length - 1;
+    if (newIdx >= currentAngles.length) newIdx = 0;
+    currentIdx = newIdx;
+    renderCurrent();
+  }
+  
+  function confirmSelection() {
+    const angle = currentAngles[currentIdx];
+    history.push({ step: currentStep, angle: angle });
+    if (currentStep < totalSteps) {
+      currentStep++;
+      currentStepSize = 2;
+      const newAngles = [];
+      for (let i = 0; i < 90; i++) newAngles.push(i * 2);
+      currentAngles = newAngles;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      for (let i = 0; i < newAngles.length; i++) {
+        let diff = Math.abs(newAngles[i] - angle);
+        diff = Math.min(diff, Math.abs(newAngles[i] - angle - 180), Math.abs(newAngles[i] - angle + 180));
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      }
+      currentIdx = closestIdx;
+      renderCurrent();
+    } else {
+      showResult(angle);
+    }
+  }
+  
+  function drawPattern(angleDeg) {
+    const canvas = patternCanvas;
+    const ctx = canvas.getContext('2d');
+    const thickness = parseInt(thicknessSlider.value);
+    const spacing = parseInt(spacingSlider.value);
+    const gap = parseInt(gapSlider.value);
+    const displaySize = canvas.width;
+    const cx = displaySize / 2;
+    const cy = displaySize / 2;
+    const radius = Math.min(cx, cy) - 6;
+    
+    ctx.clearRect(0, 0, displaySize, displaySize);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+    
+    if (backgroundMode === 'white') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, displaySize, displaySize);
+    } else if (backgroundMode === 'red') {
+      ctx.fillStyle = '#c0392b';
+      ctx.fillRect(0, 0, displaySize, displaySize);
+    } else if (backgroundMode === 'green') {
+      ctx.fillStyle = '#2d8f5a';
+      ctx.fillRect(0, 0, displaySize, displaySize);
+    } else if (backgroundMode === 'split') {
+      ctx.fillStyle = '#c0392b';
+      ctx.fillRect(0, 0, cx, displaySize);
+      ctx.fillStyle = '#2d8f5a';
+      ctx.fillRect(cx, 0, cx, displaySize);
+    }
+    
+    ctx.strokeStyle = '#aaa';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = thickness;
+    ctx.lineCap = 'round';
+    
+    const rad = (angleDeg * Math.PI) / 180;
+    const dx = Math.cos(rad);
+    const dy = Math.sin(rad);
+    const perpX = -dy;
+    const perpY = dx;
+    const numLines = 3;
+    const groupWidth = (numLines - 1) * gap;
+    const groupSpacing = spacing + groupWidth;
+    const totalRange = radius * 2;
+    const numGroups = Math.ceil(totalRange / groupSpacing) + 3;
+    const startOffset = -numGroups * groupSpacing / 2;
+    
+    for (let g = 0; g < numGroups; g++) {
+      const groupCenter = startOffset + g * groupSpacing;
+      const halfLines = (numLines - 1) / 2;
+      for (let l = -halfLines; l <= halfLines; l++) {
+        const offset = groupCenter + l * gap;
+        const x1 = cx + perpX * offset - dx * radius * 1.2;
+        const y1 = cy + perpY * offset - dy * radius * 1.2;
+        const x2 = cx + perpX * offset + dx * radius * 1.2;
+        const y2 = cy + perpY * offset + dy * radius * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  
+  function showResult(finalAngle) {
+    resultEye.textContent = currentEye === 'left' ? 'Occhio Sinistro' : 'Occhio Destro';
+    resultAxis.textContent = finalAngle;
+    resultPrecision.textContent = 1;
+    let historyStr = 'Percorso: ';
+    history.forEach((h, i) => {
+      historyStr += h.angle + '°';
+      if (i < history.length - 1) historyStr += ' → ';
+    });
+    historyText.textContent = historyStr;
+    results[currentEye] = finalAngle;
+    resultBox.style.display = 'block';
+  }
+  
+  function saveAndSwitch() {
+    resultBox.style.display = 'none';
+    if (results.left !== null && results.right !== null) {
+      showFinalResults();
+    } else {
+      currentEye = currentEye === 'left' ? 'right' : 'left';
+      leftEyeBtn.classList.toggle('active', currentEye === 'left');
+      rightEyeBtn.classList.toggle('active', currentEye === 'right');
+      restart();
+    }
+  }
+  
+  function showFinalResults() {
+    let html = '';
+    html += `<div style="font-size: 1.3rem; margin: 10px 0;">👁️ Sinistro: <strong>${results.left}°</strong></div>`;
+    html += `<div style="font-size: 1.3rem; margin: 10px 0;">👁️ Destro: <strong>${results.right}°</strong></div>`;
+    html += `<div style="margin-top: 14px; font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 10px; border-radius: 20px;">📘 Riferimenti: Zeiss (SX 29°, DX 111°) · Essilor (SX 21°, DX 113°)</div>`;
+    bothEyesResults.innerHTML = html;
+    finalResultsDiv.style.display = 'block';
+    resultBox.style.display = 'none';
+  }
+  
+  function retryCurrentEye() {
+    resultBox.style.display = 'none';
+    restart();
+  }
+  
+  leftEyeBtn.addEventListener('click', () => setEye('left'));
+  rightEyeBtn.addEventListener('click', () => setEye('right'));
+  prevBtn.addEventListener('click', () => navigate(-1));
+  nextBtn.addEventListener('click', () => navigate(1));
+  selectBtn.addEventListener('click', () => confirmSelection());
+  restartBtn.addEventListener('click', () => restart());
+  saveSwitchBtn.addEventListener('click', () => saveAndSwitch());
+  retryEyeBtn.addEventListener('click', () => retryCurrentEye());
+  newTestBtn.addEventListener('click', () => fullReset());
+  
+  document.querySelectorAll('.bg-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const mode = btn.getAttribute('data-bg');
+      if (mode) setBackground(mode);
+    });
+  });
+  
+  sizeSlider.addEventListener('input', () => {
+    sizeValue.textContent = sizeSlider.value + ' px';
+    setupCanvasSize();
+    renderCurrent();
+  });
+  thicknessSlider.addEventListener('input', () => {
+    thicknessValue.textContent = thicknessSlider.value + ' px';
+    renderCurrent();
+  });
+  spacingSlider.addEventListener('input', () => {
+    spacingValue.textContent = spacingSlider.value + ' px';
+    renderCurrent();
+  });
+  gapSlider.addEventListener('input', () => {
+    gapValue.textContent = gapSlider.value + ' px';
+    renderCurrent();
+  });
+  
+  let touchStartX = 0;
+  let touchStartY = 0;
+  patternCanvas.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    e.preventDefault();
+  }, { passive: false });
+  
+  patternCanvas.addEventListener('touchend', (e) => {
+    if (!touchStartX) return;
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const diffX = endX - touchStartX;
+    const diffY = endY - touchStartY;
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 30) {
+      if (diffX > 0) navigate(-1);
+      else navigate(1);
+    }
+    touchStartX = 0;
+    e.preventDefault();
+  });
+  
+  setupCanvasSize();
+  restart();
+  
+  // Service Worker per PWA - installabile offline
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function(reg) {
+      console.log('Service Worker registrato!');
+    }).catch(function(err) {
+      console.log('Service Worker fallito: ', err);
+    });
+  }
+</script>
+</body>
+</html>
